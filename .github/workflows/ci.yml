@@ -9,14 +9,19 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Lay code tu GitHub
+      - name: Lay code
         uses: actions/checkout@v6
 
       - name: Build Docker
         run: docker build -t baithi .
 
       - name: Chay website
-        run: docker run -d -p 8181:8080 baithi
+        run: docker run -d --name web -p 8181:8080 baithi
 
       - name: Kiem tra website
-        run: curl -f --retry 10 --retry-connrefused http://localhost:8181
+        run: |
+          curl -f --retry 20 --retry-all-errors --retry-delay 2 http://127.0.0.1:8181
+
+      - name: Xem loi
+        if: failure()
+        run: docker logs web
